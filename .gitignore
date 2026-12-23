@@ -1,0 +1,23 @@
+# Compiled Java files
+*.class
+out/
+bin/
+target/
+
+# Local SQLite database
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs & temp files
+*.log
+
+# IDE / OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Downloaded JDBC jars (download via README instructions)
+lib/*.jar
