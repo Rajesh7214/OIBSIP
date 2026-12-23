@@ -13,8 +13,10 @@ public class ATM {
     }
 
     public void start() {
-        System.out.println("=== ATM Interface ===");
-        System.out.println("Sample accounts: user101/1234, user102/5678, user103/4321");
+        System.out.println("=========================================");
+        System.out.println("             ATM INTERFACE               ");
+        System.out.println("=========================================");
+        System.out.println("Demo accounts: user101/1234 | user102/5678 | user103/4321");
 
         Account currentUser = login();
         if (currentUser == null) {
@@ -22,7 +24,7 @@ public class ATM {
             return;
         }
 
-        System.out.printf("%nWelcome, %s! Current balance: Rs. %.2f%n",
+        System.out.printf("%nWelcome, %s!%nCurrent Balance: Rs. %.2f%n",
                 currentUser.getHolderName(), currentUser.getBalance());
         runMenu(currentUser);
     }
@@ -52,13 +54,14 @@ public class ATM {
     private void runMenu(Account account) {
         boolean active = true;
         while (active) {
-            System.out.println("\n--- Menu ---");
-            System.out.println("1. Transaction History");
-            System.out.println("2. Withdraw");
-            System.out.println("3. Deposit");
-            System.out.println("4. Transfer");
-            System.out.println("5. Quit");
-            System.out.print("Choose an option: ");
+            System.out.println("\n-----------------------------------------");
+            System.out.println("  1. Transaction History");
+            System.out.println("  2. Withdraw");
+            System.out.println("  3. Deposit");
+            System.out.println("  4. Transfer");
+            System.out.println("  5. Quit");
+            System.out.println("-----------------------------------------");
+            System.out.print("Choose an option (1-5): ");
 
             String choice = scanner.nextLine().trim();
             switch (choice) {
@@ -77,15 +80,18 @@ public class ATM {
 
     private void showHistory(Account account) {
         List<Transaction> history = account.getTransactionHistory();
-        System.out.printf("%nCurrent Balance: Rs. %.2f%n", account.getBalance());
+        System.out.println("\n=========================================");
+        System.out.printf("Account: %s (%s)%n", account.getHolderName(), account.getUserId());
+        System.out.printf("Balance: Rs. %.2f%n", account.getBalance());
+        System.out.println("-----------------------------------------");
         if (history.isEmpty()) {
             System.out.println("No transactions yet in this session.");
-            return;
+        } else {
+            for (Transaction tx : history) {
+                System.out.println("  " + tx);
+            }
         }
-        System.out.println("Transaction History:");
-        for (Transaction tx : history) {
-            System.out.println("  " + tx);
-        }
+        System.out.println("=========================================");
     }
 
     private void handleWithdraw(Account account) {
@@ -150,8 +156,8 @@ public class ATM {
             return -1;
         }
 
-        if (amount <= 0) {
-            System.out.println("Amount must be greater than zero.");
+        if (!Double.isFinite(amount) || amount <= 0) {
+            System.out.println("Amount must be a positive number.");
             return -1;
         }
         return amount;

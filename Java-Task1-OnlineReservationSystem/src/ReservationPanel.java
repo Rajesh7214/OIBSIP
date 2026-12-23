@@ -1,4 +1,5 @@
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -17,57 +18,71 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 
 public class ReservationPanel extends JPanel {
-    private final JTextField passengerField = new JTextField(20);
+    private final JTextField passengerField = new JTextField(22);
     private final JTextField trainNumberField = new JTextField(10);
-    private final JTextField trainNameField = new JTextField(20);
+    private final JTextField trainNameField = new JTextField(22);
     private final JComboBox<String> classBox = new JComboBox<>(
             new String[]{"Sleeper (SL)", "AC 3 Tier (3A)", "AC 2 Tier (2A)", "AC First Class (1A)"});
     private final JTextField dateField = new JTextField(12);
-    private final JTextField sourceField = new JTextField(18);
-    private final JTextField destinationField = new JTextField(18);
+    private final JTextField sourceField = new JTextField(20);
+    private final JTextField destinationField = new JTextField(20);
 
     public ReservationPanel() {
-        setLayout(new BorderLayout());
-        setBorder(BorderFactory.createEmptyBorder(12, 18, 12, 18));
+        setLayout(new BorderLayout(0, 12));
+        setBackground(UiStyle.BG);
+        setBorder(BorderFactory.createEmptyBorder(14, 6, 6, 6));
+
+        UiStyle.styleField(passengerField);
+        UiStyle.styleField(trainNumberField);
+        UiStyle.styleField(trainNameField);
+        UiStyle.styleField(dateField);
+        UiStyle.styleField(sourceField);
+        UiStyle.styleField(destinationField);
+        classBox.setFont(UiStyle.BODY_FONT);
+        classBox.setBackground(Color.WHITE);
 
         trainNameField.setEditable(false);
+        trainNameField.setBackground(new Color(241, 245, 249));
         dateField.setText(LocalDate.now().plusDays(1).toString());
 
-        JPanel form = new JPanel(new GridBagLayout());
+        JPanel card = UiStyle.cardPanel();
+        card.setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(6, 6, 6, 6);
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
-        addRow(form, gbc, 0, "Passenger Name:", passengerField);
+        addRow(card, gbc, 0, "Passenger Name", passengerField);
 
         JPanel trainRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        trainRow.setBackground(UiStyle.CARD);
         trainRow.add(trainNumberField);
-        JButton lookupButton = new JButton("Lookup");
-        trainRow.add(new JLabel("  "));
+        JButton lookupButton = UiStyle.secondaryButton("Find Train");
+        trainRow.add(new JLabel("   "));
         trainRow.add(lookupButton);
-        addRow(form, gbc, 1, "Train Number:", trainRow);
+        addRow(card, gbc, 1, "Train Number", trainRow);
 
-        JLabel hint = new JLabel("Sample trains: 12301, 12951, 12627, 12002, 12430");
+        JLabel hint = UiStyle.mutedLabel("Available train numbers: 12301, 12951, 12627, 12002, 12430");
         gbc.gridx = 1;
         gbc.gridy = 2;
         gbc.insets = new Insets(0, 6, 6, 6);
-        form.add(hint, gbc);
+        card.add(hint, gbc);
         gbc.insets = new Insets(6, 6, 6, 6);
 
-        addRow(form, gbc, 3, "Train Name:", trainNameField);
-        addRow(form, gbc, 4, "Class Type:", classBox);
-        addRow(form, gbc, 5, "Journey Date (YYYY-MM-DD):", dateField);
-        addRow(form, gbc, 6, "Source Station:", sourceField);
-        addRow(form, gbc, 7, "Destination Station:", destinationField);
+        addRow(card, gbc, 3, "Train Name (auto)", trainNameField);
+        addRow(card, gbc, 4, "Class Type", classBox);
+        addRow(card, gbc, 5, "Journey Date (YYYY-MM-DD)", dateField);
+        addRow(card, gbc, 6, "Source Station", sourceField);
+        addRow(card, gbc, 7, "Destination Station", destinationField);
 
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        JButton clearButton = new JButton("Clear");
-        JButton bookButton = new JButton("Book Ticket");
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        actions.setBackground(UiStyle.BG);
+        JButton clearButton = UiStyle.secondaryButton("Clear Form");
+        JButton bookButton = UiStyle.accentButton("Book Ticket");
         actions.add(clearButton);
         actions.add(bookButton);
 
-        add(form, BorderLayout.CENTER);
+        add(card, BorderLayout.CENTER);
         add(actions, BorderLayout.SOUTH);
 
         lookupButton.addActionListener(e -> lookupTrainName());
@@ -88,7 +103,7 @@ public class ReservationPanel extends JPanel {
         gbc.gridx = 0;
         gbc.gridy = row;
         gbc.weightx = 0;
-        panel.add(new JLabel(label), gbc);
+        panel.add(UiStyle.label(label), gbc);
 
         gbc.gridx = 1;
         gbc.weightx = 1;
@@ -130,6 +145,12 @@ public class ReservationPanel extends JPanel {
         if (passenger.isEmpty() || trainNoText.isEmpty() || dateText.isEmpty()
                 || source.isEmpty() || destination.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Please fill in all required fields.",
+                    "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (source.equalsIgnoreCase(destination)) {
+            JOptionPane.showMessageDialog(this, "Source and destination stations must be different.",
                     "Validation Error", JOptionPane.WARNING_MESSAGE);
             return;
         }

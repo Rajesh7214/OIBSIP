@@ -37,9 +37,11 @@ public class Html {
                 + "<title>" + esc(title) + " - Digital Library</title>"
                 + "<link rel=\"stylesheet\" href=\"/style.css\">"
                 + "</head><body>"
-                + "<header><a class=\"brand\" href=\"/\">Digital Library</a>"
-                + "<nav>" + nav + "</nav></header>"
+                + "<header><div class=\"header-inner\">"
+                + "<a class=\"brand\" href=\"/\">Digital Library</a>"
+                + "<nav>" + nav + "</nav></div></header>"
                 + "<main>" + body + "</main>"
+                + "<footer>Digital Library Management System &bull; Loan period: 14 days &bull; Overdue fine: Rs. 5/day</footer>"
                 + "</body></html>";
     }
 

@@ -11,7 +11,9 @@ public class NumberGuessingGame {
         int round = 1;
         int wins = 0;
 
-        System.out.println("=== Number Guessing Game ===");
+        System.out.println("=================================");
+        System.out.println("      NUMBER GUESSING GAME       ");
+        System.out.println("=================================");
 
         boolean keepPlaying = true;
         while (keepPlaying) {
@@ -20,8 +22,9 @@ public class NumberGuessingGame {
             int maxAttempts = settings[1];
             int secret = random.nextInt(maxNumber) + 1;
 
-            System.out.println("\nRound " + round + ": I picked a number between 1 and "
-                    + maxNumber + ". You have " + maxAttempts + " attempts.");
+            System.out.println("\n--- Round " + round + " ---");
+            System.out.println("I picked a number between 1 and " + maxNumber
+                    + ". You have " + maxAttempts + " attempts.");
 
             int attemptsUsed = 0;
             boolean guessed = false;
@@ -29,7 +32,7 @@ public class NumberGuessingGame {
             while (attemptsUsed < maxAttempts) {
                 int remaining = maxAttempts - attemptsUsed;
                 System.out.print("Attempt " + (attemptsUsed + 1) + "/" + maxAttempts
-                        + " (" + remaining + " left) - Enter your guess: ");
+                        + " (" + remaining + " left) - Guess: ");
 
                 int guess = readGuess(scanner, maxNumber);
                 if (guess == -1) {
@@ -39,11 +42,12 @@ public class NumberGuessingGame {
                 attemptsUsed++;
 
                 if (guess < secret) {
-                    System.out.println("Too Low!");
+                    System.out.println("  -> Too Low!");
                 } else if (guess > secret) {
-                    System.out.println("Too High!");
+                    System.out.println("  -> Too High!");
                 } else {
-                    System.out.println("Correct! You guessed it in " + attemptsUsed + " attempts.");
+                    String word = attemptsUsed == 1 ? "attempt" : "attempts";
+                    System.out.println("  -> Correct! You guessed it in " + attemptsUsed + " " + word + ".");
                     guessed = true;
                     wins++;
                     break;
@@ -51,16 +55,19 @@ public class NumberGuessingGame {
             }
 
             if (guessed) {
-                roundHistory.add("Round " + round + " — guessed in " + attemptsUsed + " attempts");
+                String word = attemptsUsed == 1 ? "attempt" : "attempts";
+                roundHistory.add("Round " + round + " — guessed in " + attemptsUsed + " " + word);
             } else {
-                System.out.println("You Lost! The number was " + secret + ".");
+                System.out.println("  -> You Lost! The number was " + secret + ".");
                 roundHistory.add("Round " + round + " — lost (number was " + secret + ")");
             }
 
-            System.out.println("\nScore summary (" + wins + "/" + round + " won):");
+            System.out.println("\n---------------------------------");
+            System.out.println("Score Summary (" + wins + "/" + round + " won):");
             for (String entry : roundHistory) {
                 System.out.println("  " + entry);
             }
+            System.out.println("---------------------------------");
 
             keepPlaying = askPlayAgain(scanner);
             round++;
@@ -73,9 +80,9 @@ public class NumberGuessingGame {
     private static int[] chooseDifficulty(Scanner scanner) {
         while (true) {
             System.out.println("\nChoose difficulty:");
-            System.out.println("  1. Easy   (1-50, 10 attempts)");
-            System.out.println("  2. Medium (1-100, 7 attempts)");
-            System.out.println("  3. Hard   (1-200, 5 attempts)");
+            System.out.println("  1. Easy   (1-50,  10 attempts)");
+            System.out.println("  2. Medium (1-100,  7 attempts)");
+            System.out.println("  3. Hard   (1-200,  5 attempts)");
             System.out.print("Selection (default 2): ");
 
             String choice = scanner.nextLine().trim();
@@ -96,12 +103,12 @@ public class NumberGuessingGame {
         try {
             value = Integer.parseInt(input);
         } catch (NumberFormatException e) {
-            System.out.println("Please enter a valid whole number.");
+            System.out.println("  Please enter a valid whole number.");
             return -1;
         }
 
         if (value < 1 || value > maxNumber) {
-            System.out.println("Guess must be between 1 and " + maxNumber + ".");
+            System.out.println("  Guess must be between 1 and " + maxNumber + ".");
             return -1;
         }
         return value;

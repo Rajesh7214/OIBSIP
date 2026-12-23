@@ -1,10 +1,8 @@
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
-import java.awt.Font;
 import java.sql.SQLException;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -13,30 +11,43 @@ import javax.swing.JTextField;
 
 public class CancelPanel extends JPanel {
     private final JTextField pnrField = new JTextField(16);
-    private final JTextArea detailsArea = new JTextArea(8, 36);
-    private final JButton cancelButton = new JButton("Confirm Cancellation");
+    private final JTextArea detailsArea = new JTextArea(10, 40);
+    private final JButton cancelButton = UiStyle.dangerButton("Confirm Cancellation");
     private String loadedPnr;
 
     public CancelPanel() {
-        setLayout(new BorderLayout(10, 10));
-        setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
+        setLayout(new BorderLayout(0, 12));
+        setBackground(UiStyle.BG);
+        setBorder(BorderFactory.createEmptyBorder(14, 6, 6, 6));
 
-        JPanel searchRow = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        searchRow.add(new JLabel("PNR Number:"));
+        UiStyle.styleField(pnrField);
+        UiStyle.styleArea(detailsArea);
+
+        JPanel card = UiStyle.cardPanel();
+        card.setLayout(new BorderLayout(0, 12));
+
+        JPanel searchRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        searchRow.setBackground(UiStyle.CARD);
+        searchRow.add(UiStyle.label("PNR Number"));
         searchRow.add(pnrField);
-        JButton fetchButton = new JButton("Fetch");
+        JButton fetchButton = UiStyle.primaryButton("Fetch Booking");
         searchRow.add(fetchButton);
 
         detailsArea.setEditable(false);
-        detailsArea.setFont(new Font("Monospaced", Font.PLAIN, 13));
-        detailsArea.setText("Enter a PNR number and click Fetch to view booking details.");
+        detailsArea.setText("Enter a PNR number and click Fetch Booking to view details.");
 
-        JPanel bottomRow = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JScrollPane scroll = new JScrollPane(detailsArea);
+        scroll.setBorder(BorderFactory.createLineBorder(UiStyle.BORDER, 1, true));
+
+        card.add(searchRow, BorderLayout.NORTH);
+        card.add(scroll, BorderLayout.CENTER);
+
+        JPanel bottomRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        bottomRow.setBackground(UiStyle.BG);
         cancelButton.setEnabled(false);
         bottomRow.add(cancelButton);
 
-        add(searchRow, BorderLayout.NORTH);
-        add(new JScrollPane(detailsArea), BorderLayout.CENTER);
+        add(card, BorderLayout.CENTER);
         add(bottomRow, BorderLayout.SOUTH);
 
         fetchButton.addActionListener(e -> fetchBooking());

@@ -67,13 +67,13 @@ public class LibraryServer {
         SessionStore.Session session = currentSession(ex);
         if ("GET".equalsIgnoreCase(ex.getRequestMethod())) {
             Map<String, String> q = queryParams(ex);
-            String body = "<div class=\"card\"><h2>Login</h2>"
+            String body = "<div class=\"card auth-card\"><h2>Sign In</h2>"
                     + Html.alert(q.get("msg"), q.get("err"))
                     + "<form method=\"post\" action=\"/login\">"
                     + "<label>Username</label><input type=\"text\" name=\"username\" required>"
                     + "<label>Password</label><input type=\"password\" name=\"password\" required>"
                     + "<br><button type=\"submit\">Login</button></form>"
-                    + "<p class=\"muted\">Sample admin: admin / admin123 &nbsp;|&nbsp; Sample user: student1 / pass123</p>"
+                    + "<p class=\"muted\">Admin: admin / admin123 &nbsp;|&nbsp; Member: student1 / pass123</p>"
                     + "</div>";
             sendHtml(ex, 200, Html.page("Login", session, body));
             return;
@@ -101,14 +101,14 @@ public class LibraryServer {
         SessionStore.Session session = currentSession(ex);
         if ("GET".equalsIgnoreCase(ex.getRequestMethod())) {
             Map<String, String> q = queryParams(ex);
-            String body = "<div class=\"card\"><h2>Register Member Account</h2>"
+            String body = "<div class=\"card auth-card\"><h2>Register Member Account</h2>"
                     + Html.alert(q.get("msg"), q.get("err"))
                     + "<form method=\"post\" action=\"/register\">"
                     + "<label>Full Name</label><input type=\"text\" name=\"full_name\" required>"
                     + "<label>Username</label><input type=\"text\" name=\"username\" required>"
                     + "<label>Email</label><input type=\"email\" name=\"email\" required>"
                     + "<label>Password</label><input type=\"password\" name=\"password\" required minlength=\"4\">"
-                    + "<br><button type=\"submit\">Register</button></form></div>";
+                    + "<br><button class=\"accent\" type=\"submit\">Create Account</button></form></div>";
             sendHtml(ex, 200, Html.page("Register", session, body));
             return;
         }
@@ -161,23 +161,25 @@ public class LibraryServer {
                 body.append("<option value=\"").append(Html.esc(cat)).append("\"").append(sel).append(">")
                         .append(Html.esc(cat)).append("</option>");
             }
-            body.append("</select><button class=\"small\" type=\"submit\">Filter</button></form>");
-
-            body.append("<table><tr><th>Title</th><th>Author</th><th>ISBN</th><th>Category</th><th>Available</th><th>Action</th></tr>");
+            body.append("</select><button class=\"small\" type=\"submit\">Filter</button></form>")
+                    .append("<div class=\"table-wrap\"><table><thead><tr><th>Title</th><th>Author</th><th>ISBN</th><th>Category</th><th>Status</th><th>Action</th></tr></thead><tbody>");
             for (LibraryDatabase.Book b : books) {
+                String statusBadge = b.availableQty > 0
+                        ? "<span class=\"badge badge-ok\">" + b.availableQty + " / " + b.totalQty + " available</span>"
+                        : "<span class=\"badge badge-warn\">Out of stock</span>";
                 body.append("<tr>")
-                        .append("<td>").append(Html.esc(b.title)).append("</td>")
+                        .append("<td><strong>").append(Html.esc(b.title)).append("</strong></td>")
                         .append("<td>").append(Html.esc(b.author)).append("</td>")
                         .append("<td>").append(Html.esc(b.isbn)).append("</td>")
-                        .append("<td>").append(Html.esc(b.category)).append("</td>")
-                        .append("<td>").append(b.availableQty).append(" / ").append(b.totalQty).append("</td><td>");
+                        .append("<td><span class=\"badge badge-info\">").append(Html.esc(b.category)).append("</span></td>")
+                        .append("<td>").append(statusBadge).append("</td><td>");
 
                 if (session == null) {
                     body.append("<a class=\"btn small secondary\" href=\"/login\">Login</a>");
                 } else if (b.availableQty > 0) {
                     body.append("<form class=\"inline\" method=\"post\" action=\"/books/issue\">")
                             .append("<input type=\"hidden\" name=\"book_id\" value=\"").append(b.id).append("\">")
-                            .append("<button class=\"small\" type=\"submit\">Issue</button></form>");
+                            .append("<button class=\"small accent\" type=\"submit\">Issue</button></form>");
                 } else {
                     body.append("<form class=\"inline\" method=\"post\" action=\"/books/reserve\">")
                             .append("<input type=\"hidden\" name=\"book_id\" value=\"").append(b.id).append("\">")
@@ -188,7 +190,7 @@ public class LibraryServer {
             if (books.isEmpty()) {
                 body.append("<tr><td colspan=\"6\">No books match your search.</td></tr>");
             }
-            body.append("</table></div>");
+            body.append("</tbody></table></div></div>");
             sendHtml(ex, 200, Html.page("Catalogue", session, body.toString()));
         } catch (SQLException e) {
             sendHtml(ex, 500, Html.page("Error", session, "<div class=\"error\">" + Html.esc(e.getMessage()) + "</div>"));
@@ -241,44 +243,55 @@ public class LibraryServer {
             StringBuilder body = new StringBuilder();
             body.append("<div class=\"card\"><h2>My Issued Books</h2>")
                     .append(Html.alert(q.get("msg"), q.get("err")))
-                    .append("<table><tr><th>Book</th><th>Issued</th><th>Due</th><th>Status</th><th>Fine</th><th>Action</th></tr>");
+                    .append("<div class=\"table-wrap\"><table><thead><tr><th>Book</th><th>Issued</th><th>Due</th><th>Status</th><th>Fine</th><th>Action</th></tr></thead><tbody>");
 
             for (LibraryDatabase.IssueRecord r : issues) {
                 boolean returned = r.returnDate != null;
                 int fine = returned ? r.fineAmount : LibraryDatabase.projectedFine(r.dueDate);
-                String fineLabel = fine == 0 ? "Rs. 0"
-                        : "Rs. " + fine + (returned ? (r.finePaid ? " (Paid)" : " (Unpaid)") : " (If returned today)");
+                String statusBadge = returned
+                        ? "<span class=\"badge badge-ok\">Returned " + Html.esc(r.returnDate) + "</span>"
+                        : "<span class=\"badge badge-info\">Issued</span>";
+                String fineLabel = fine == 0
+                        ? "<span class=\"badge badge-ok\">Rs. 0</span>"
+                        : (returned
+                                ? (r.finePaid
+                                        ? "<span class=\"badge badge-ok\">Rs. " + fine + " Paid</span>"
+                                        : "<span class=\"badge badge-danger\">Rs. " + fine + " Unpaid</span>")
+                                : "<span class=\"badge badge-warn\">Rs. " + fine + " (if returned today)</span>");
 
                 body.append("<tr>")
-                        .append("<td>").append(Html.esc(r.bookTitle)).append("</td>")
+                        .append("<td><strong>").append(Html.esc(r.bookTitle)).append("</strong></td>")
                         .append("<td>").append(Html.esc(r.issueDate)).append("</td>")
                         .append("<td>").append(Html.esc(r.dueDate)).append("</td>")
-                        .append("<td>").append(returned ? "Returned " + Html.esc(r.returnDate) : "Issued").append("</td>")
+                        .append("<td>").append(statusBadge).append("</td>")
                         .append("<td>").append(fineLabel).append("</td><td>");
 
                 if (!returned) {
                     body.append("<form class=\"inline\" method=\"post\" action=\"/books/return\">")
                             .append("<input type=\"hidden\" name=\"issue_id\" value=\"").append(r.id).append("\">")
-                            .append("<button class=\"small\" type=\"submit\">Return</button></form>");
+                            .append("<button class=\"small accent\" type=\"submit\">Return</button></form>");
                 }
                 body.append("</td></tr>");
             }
             if (issues.isEmpty()) {
                 body.append("<tr><td colspan=\"6\">No issued books yet.</td></tr>");
             }
-            body.append("</table></div>");
+            body.append("</tbody></table></div></div>");
 
-            body.append("<div class=\"card\"><h3>My Advance Bookings</h3>")
-                    .append("<table><tr><th>Book</th><th>Reserved On</th><th>Status</th></tr>");
+            body.append("<div class=\"card\"><h3>My Advance Bookings</h3><div class=\"table-wrap\">")
+                    .append("<table><thead><tr><th>Book</th><th>Reserved On</th><th>Status</th></tr></thead><tbody>");
             for (LibraryDatabase.ReservationRecord rr : reservations) {
-                body.append("<tr><td>").append(Html.esc(rr.bookTitle)).append("</td>")
+                String resBadge = "READY".equals(rr.status)
+                        ? "<span class=\"badge badge-ok\">READY</span>"
+                        : "<span class=\"badge badge-warn\">" + Html.esc(rr.status) + "</span>";
+                body.append("<tr><td><strong>").append(Html.esc(rr.bookTitle)).append("</strong></td>")
                         .append("<td>").append(Html.esc(rr.reservedDate)).append("</td>")
-                        .append("<td>").append(Html.esc(rr.status)).append("</td></tr>");
+                        .append("<td>").append(resBadge).append("</td></tr>");
             }
             if (reservations.isEmpty()) {
                 body.append("<tr><td colspan=\"3\">No reservations.</td></tr>");
             }
-            body.append("</table></div>");
+            body.append("</tbody></table></div></div>");
 
             sendHtml(ex, 200, Html.page("My Books", session, body.toString()));
         } catch (SQLException e) {
@@ -309,7 +322,7 @@ public class LibraryServer {
         SessionStore.Session session = currentSession(ex);
         if ("GET".equalsIgnoreCase(ex.getRequestMethod())) {
             Map<String, String> q = queryParams(ex);
-            String body = "<div class=\"card\"><h2>Contact Library</h2>"
+            String body = "<div class=\"card auth-card\"><h2>Contact Library</h2>"
                     + Html.alert(q.get("msg"), q.get("err"))
                     + "<form method=\"post\" action=\"/contact\">"
                     + "<label>Your Name</label><input type=\"text\" name=\"name\" required>"
@@ -351,43 +364,70 @@ public class LibraryServer {
             StringBuilder body = new StringBuilder();
             body.append(Html.alert(q.get("msg"), q.get("err")));
 
-            body.append("<div class=\"card\"><h2>Admin Panel — Add Book</h2>")
-                    .append("<form method=\"post\" action=\"/admin/books/add\">")
-                    .append("<label>Title</label><input type=\"text\" name=\"title\" required>")
-                    .append("<label>Author</label><input type=\"text\" name=\"author\" required>")
-                    .append("<label>ISBN</label><input type=\"text\" name=\"isbn\" required>")
-                    .append("<label>Category</label><input type=\"text\" name=\"category\" required>")
-                    .append("<label>Quantity</label><input type=\"number\" name=\"qty\" min=\"1\" value=\"1\" required>")
-                    .append("<br><button type=\"submit\">Add Book</button></form></div>");
+            int activeLoans = 0;
+            int unpaidFines = 0;
+            for (LibraryDatabase.IssueRecord r : issues) {
+                if (r.returnDate == null) activeLoans++;
+                if (r.returnDate != null && r.fineAmount > 0 && !r.finePaid) unpaidFines += r.fineAmount;
+            }
+            body.append("<div class=\"stats\">")
+                    .append("<div class=\"stat-card\"><div class=\"stat-value\">").append(books.size())
+                    .append("</div><div class=\"stat-label\">Book Titles</div></div>")
+                    .append("<div class=\"stat-card accent\"><div class=\"stat-value\">").append(activeLoans)
+                    .append("</div><div class=\"stat-label\">Active Loans</div></div>")
+                    .append("<div class=\"stat-card warn\"><div class=\"stat-value\">Rs. ").append(unpaidFines)
+                    .append("</div><div class=\"stat-label\">Unpaid Fines</div></div>")
+                    .append("<div class=\"stat-card\"><div class=\"stat-value\">").append(queries.size())
+                    .append("</div><div class=\"stat-label\">Contact Queries</div></div>")
+                    .append("</div>");
 
-            body.append("<div class=\"card\"><h3>Manage Books</h3>")
-                    .append("<table><tr><th>Title</th><th>Author</th><th>ISBN</th><th>Category</th><th>Qty (Avail/Total)</th><th>Actions</th></tr>");
+            body.append("<div class=\"card\"><h2>Admin Panel &mdash; Add Book</h2>")
+                    .append("<form method=\"post\" action=\"/admin/books/add\"><div class=\"form-grid\">")
+                    .append("<div><label>Title</label><input type=\"text\" name=\"title\" required></div>")
+                    .append("<div><label>Author</label><input type=\"text\" name=\"author\" required></div>")
+                    .append("<div><label>ISBN</label><input type=\"text\" name=\"isbn\" required></div>")
+                    .append("<div><label>Category</label><input type=\"text\" name=\"category\" required></div>")
+                    .append("<div><label>Quantity</label><input type=\"number\" name=\"qty\" min=\"1\" value=\"1\" required></div>")
+                    .append("</div><button class=\"accent\" type=\"submit\">Add Book</button></form></div>");
+
+            body.append("<div class=\"card\"><h3>Manage Books</h3><div class=\"table-wrap\">")
+                    .append("<table><thead><tr><th>Title</th><th>Author</th><th>ISBN</th><th>Category</th><th>Qty (Avail/Total)</th><th>Actions</th></tr></thead><tbody>");
             for (LibraryDatabase.Book b : books) {
-                body.append("<tr><td>").append(Html.esc(b.title)).append("</td>")
+                body.append("<tr><td><strong>").append(Html.esc(b.title)).append("</strong></td>")
                         .append("<td>").append(Html.esc(b.author)).append("</td>")
                         .append("<td>").append(Html.esc(b.isbn)).append("</td>")
-                        .append("<td>").append(Html.esc(b.category)).append("</td>")
+                        .append("<td><span class=\"badge badge-info\">").append(Html.esc(b.category)).append("</span></td>")
                         .append("<td>").append(b.availableQty).append(" / ").append(b.totalQty).append("</td>")
                         .append("<td><a class=\"btn small\" href=\"/admin/books/edit?id=").append(b.id).append("\">Edit</a> ")
                         .append("<form class=\"inline\" method=\"post\" action=\"/admin/books/delete\">")
                         .append("<input type=\"hidden\" name=\"book_id\" value=\"").append(b.id).append("\">")
                         .append("<button class=\"small danger\" type=\"submit\">Delete</button></form></td></tr>");
             }
-            body.append("</table></div>");
+            body.append("</tbody></table></div></div>");
 
-            body.append("<div class=\"card\"><h3>Issued Books &amp; Fines</h3>")
-                    .append("<table><tr><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Returned</th><th>Fine</th><th>Action</th></tr>");
+            body.append("<div class=\"card\"><h3>Issued Books &amp; Fines</h3><div class=\"table-wrap\">")
+                    .append("<table><thead><tr><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Status</th><th>Fine</th><th>Action</th></tr></thead><tbody>");
             for (LibraryDatabase.IssueRecord r : issues) {
                 boolean returned = r.returnDate != null;
-                String fineText = r.fineAmount == 0 ? "Rs. 0"
-                        : "Rs. " + r.fineAmount + (r.finePaid ? " (Paid)" : " (Unpaid)");
+                String statusBadge = returned
+                        ? "<span class=\"badge badge-ok\">Returned " + Html.esc(r.returnDate) + "</span>"
+                        : "<span class=\"badge badge-info\">Active</span>";
+                String fineText = r.fineAmount == 0
+                        ? "<span class=\"badge badge-ok\">Rs. 0</span>"
+                        : (r.finePaid
+                                ? "<span class=\"badge badge-ok\">Rs. " + r.fineAmount + " Paid</span>"
+                                : "<span class=\"badge badge-danger\">Rs. " + r.fineAmount + " Unpaid</span>");
                 body.append("<tr><td>").append(Html.esc(r.bookTitle)).append("</td>")
                         .append("<td>").append(Html.esc(r.username)).append("</td>")
                         .append("<td>").append(Html.esc(r.issueDate)).append("</td>")
                         .append("<td>").append(Html.esc(r.dueDate)).append("</td>")
-                        .append("<td>").append(returned ? Html.esc(r.returnDate) : "Active").append("</td>")
+                        .append("<td>").append(statusBadge).append("</td>")
                         .append("<td>").append(fineText).append("</td><td>");
-                if (returned && r.fineAmount > 0 && !r.finePaid) {
+                if (!returned) {
+                    body.append("<form class=\"inline\" method=\"post\" action=\"/books/return\">")
+                            .append("<input type=\"hidden\" name=\"issue_id\" value=\"").append(r.id).append("\">")
+                            .append("<button class=\"small accent\" type=\"submit\">Return</button></form>");
+                } else if (r.fineAmount > 0 && !r.finePaid) {
                     body.append("<form class=\"inline\" method=\"post\" action=\"/admin/fines/paid\">")
                             .append("<input type=\"hidden\" name=\"issue_id\" value=\"").append(r.id).append("\">")
                             .append("<button class=\"small\" type=\"submit\">Mark Paid</button></form>");
@@ -397,15 +437,15 @@ public class LibraryServer {
             if (issues.isEmpty()) {
                 body.append("<tr><td colspan=\"7\">No loan records yet.</td></tr>");
             }
-            body.append("</table></div>");
+            body.append("</tbody></table></div></div>");
 
-            body.append("<div class=\"card\"><h3>Registered Members</h3>")
-                    .append("<table><tr><th>Username</th><th>Full Name</th><th>Email</th><th>Role</th><th>Action</th></tr>");
+            body.append("<div class=\"card\"><h3>Registered Members</h3><div class=\"table-wrap\">")
+                    .append("<table><thead><tr><th>Username</th><th>Full Name</th><th>Email</th><th>Role</th><th>Action</th></tr></thead><tbody>");
             for (LibraryDatabase.Member m : members) {
                 body.append("<tr><td>").append(Html.esc(m.username)).append("</td>")
                         .append("<td>").append(Html.esc(m.fullName)).append("</td>")
                         .append("<td>").append(Html.esc(m.email)).append("</td>")
-                        .append("<td>").append(Html.esc(m.role)).append("</td><td>");
+                        .append("<td><span class=\"badge badge-info\">").append(Html.esc(m.role)).append("</span></td><td>");
                 if (!"ADMIN".equals(m.role)) {
                     body.append("<form class=\"inline\" method=\"post\" action=\"/admin/members/delete\">")
                             .append("<input type=\"hidden\" name=\"member_id\" value=\"").append(m.id).append("\">")
@@ -413,10 +453,10 @@ public class LibraryServer {
                 }
                 body.append("</td></tr>");
             }
-            body.append("</table></div>");
+            body.append("</tbody></table></div></div>");
 
-            body.append("<div class=\"card\"><h3>Contact Queries</h3>")
-                    .append("<table><tr><th>Date</th><th>Name</th><th>Email</th><th>Message</th></tr>");
+            body.append("<div class=\"card\"><h3>Contact Queries</h3><div class=\"table-wrap\">")
+                    .append("<table><thead><tr><th>Date</th><th>Name</th><th>Email</th><th>Message</th></tr></thead><tbody>");
             for (LibraryDatabase.QueryRecord qr : queries) {
                 body.append("<tr><td>").append(Html.esc(qr.createdAt)).append("</td>")
                         .append("<td>").append(Html.esc(qr.name)).append("</td>")
@@ -426,7 +466,7 @@ public class LibraryServer {
             if (queries.isEmpty()) {
                 body.append("<tr><td colspan=\"4\">No messages yet.</td></tr>");
             }
-            body.append("</table></div>");
+            body.append("</tbody></table></div></div>");
 
             sendHtml(ex, 200, Html.page("Admin Panel", session, body.toString()));
         } catch (SQLException e) {

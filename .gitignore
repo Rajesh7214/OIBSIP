@@ -20,4 +20,4 @@ target/
 Thumbs.db
 
 # Downloaded JDBC jars (download via README instructions)
-lib/*.jar
+**/lib/*.jar

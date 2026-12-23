@@ -1,5 +1,7 @@
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
@@ -18,6 +20,7 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
+import javax.swing.JProgressBar;
 import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
@@ -39,11 +42,11 @@ public class ExamFrame extends JFrame {
     private final JPanel container = new JPanel(cardLayout);
 
     // Login controls
-    private final JTextField loginUserField = new JTextField(16);
-    private final JPasswordField loginPassField = new JPasswordField(16);
+    private final JTextField loginUserField = new JTextField(18);
+    private final JPasswordField loginPassField = new JPasswordField(18);
 
     // Profile controls
-    private final JLabel welcomeLabel = new JLabel("", JLabel.CENTER);
+    private final JLabel welcomeLabel = new JLabel("");
     private final JTextField displayNameField = new JTextField(18);
     private final JPasswordField newPasswordField = new JPasswordField(18);
 
@@ -51,16 +54,17 @@ public class ExamFrame extends JFrame {
     private final JLabel studentHeaderLabel = new JLabel();
     private final JLabel progressLabel = new JLabel();
     private final JLabel timerLabel = new JLabel();
+    private final JProgressBar progressBar = new JProgressBar(0, questions.size());
     private final JLabel questionLabel = new JLabel();
     private final JRadioButton[] optionButtons = new JRadioButton[4];
     private final ButtonGroup optionGroup = new ButtonGroup();
-    private final JButton prevButton = new JButton("Previous");
-    private final JButton nextButton = new JButton("Next");
+    private final JButton prevButton = UiStyle.secondaryButton("Previous");
+    private final JButton nextButton = UiStyle.primaryButton("Next");
 
     // Result controls
     private final JLabel scoreLabel = new JLabel("", JLabel.CENTER);
     private final JLabel timeTakenLabel = new JLabel("", JLabel.CENTER);
-    private final JTextArea breakdownArea = new JTextArea(14, 52);
+    private final JTextArea breakdownArea = new JTextArea(14, 58);
 
     private Timer countdownTimer;
     private int remainingSeconds = TOTAL_SECONDS;
@@ -69,7 +73,8 @@ public class ExamFrame extends JFrame {
 
     public ExamFrame() {
         super("Online Examination System");
-        setSize(680, 480);
+        setSize(740, 540);
+        setMinimumSize(new Dimension(660, 480));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
 
@@ -90,42 +95,66 @@ public class ExamFrame extends JFrame {
         cardLayout.show(container, LOGIN_CARD);
     }
 
+    private JPanel banner(String titleText, String subtitleText) {
+        JPanel bar = new JPanel(new GridLayout(2, 1, 0, 2));
+        bar.setBackground(UiStyle.PRIMARY);
+        bar.setBorder(BorderFactory.createEmptyBorder(16, 22, 16, 22));
+        JLabel title = new JLabel(titleText);
+        title.setFont(UiStyle.TITLE_FONT);
+        title.setForeground(Color.WHITE);
+        JLabel sub = new JLabel(subtitleText);
+        sub.setFont(UiStyle.SUBTITLE_FONT);
+        sub.setForeground(new Color(203, 213, 225));
+        bar.add(title);
+        bar.add(sub);
+        return bar;
+    }
+
     private JPanel buildLoginPanel() {
         JPanel panel = new JPanel(new BorderLayout());
-        JLabel title = new JLabel("Online Examination Portal", JLabel.CENTER);
-        title.setFont(new Font("SansSerif", Font.BOLD, 18));
-        title.setBorder(BorderFactory.createEmptyBorder(28, 10, 10, 10));
-        panel.add(title, BorderLayout.NORTH);
+        panel.setBackground(UiStyle.BG);
+        panel.add(banner("Online Examination Portal", "Sign in to update your profile and start the exam"),
+                BorderLayout.NORTH);
 
-        JPanel form = new JPanel(new GridBagLayout());
+        JPanel center = new JPanel(new GridBagLayout());
+        center.setBackground(UiStyle.BG);
+
+        JPanel card = UiStyle.cardPanel();
+        card.setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6, 6, 6, 6);
+        gbc.insets = new Insets(7, 6, 7, 6);
         gbc.fill = GridBagConstraints.HORIZONTAL;
+
+        UiStyle.styleField(loginUserField);
+        UiStyle.styleField(loginPassField);
 
         gbc.gridx = 0;
         gbc.gridy = 0;
-        form.add(new JLabel("Username:"), gbc);
+        card.add(UiStyle.label("Username"), gbc);
         gbc.gridx = 1;
-        form.add(loginUserField, gbc);
+        card.add(loginUserField, gbc);
 
         gbc.gridx = 0;
         gbc.gridy = 1;
-        form.add(new JLabel("Password:"), gbc);
+        card.add(UiStyle.label("Password"), gbc);
         gbc.gridx = 1;
-        form.add(loginPassField, gbc);
+        card.add(loginPassField, gbc);
 
-        JLabel hint = new JLabel("Default login: student / pass123", JLabel.CENTER);
+        JButton loginButton = UiStyle.primaryButton("Sign In");
         gbc.gridx = 0;
         gbc.gridy = 2;
         gbc.gridwidth = 2;
-        form.add(hint, gbc);
+        gbc.insets = new Insets(14, 6, 4, 6);
+        card.add(loginButton, gbc);
 
-        JButton loginButton = new JButton("Login");
+        JLabel hint = UiStyle.mutedLabel("Demo login: student / pass123");
+        hint.setHorizontalAlignment(JLabel.CENTER);
         gbc.gridy = 3;
-        gbc.insets = new Insets(12, 6, 6, 6);
-        form.add(loginButton, gbc);
+        gbc.insets = new Insets(4, 6, 0, 6);
+        card.add(hint, gbc);
 
-        panel.add(form, BorderLayout.CENTER);
+        center.add(card);
+        panel.add(center, BorderLayout.CENTER);
 
         loginButton.addActionListener(e -> handleLogin());
         loginPassField.addActionListener(e -> handleLogin());
@@ -134,51 +163,67 @@ public class ExamFrame extends JFrame {
 
     private JPanel buildProfilePanel() {
         JPanel panel = new JPanel(new BorderLayout());
-        welcomeLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
-        welcomeLabel.setBorder(BorderFactory.createEmptyBorder(22, 10, 8, 10));
-        panel.add(welcomeLabel, BorderLayout.NORTH);
+        panel.setBackground(UiStyle.BG);
+        panel.add(banner("Candidate Profile", "Confirm your details before starting the timed exam"),
+                BorderLayout.NORTH);
 
-        JPanel form = new JPanel(new GridBagLayout());
+        JPanel wrapper = new JPanel(new BorderLayout(0, 14));
+        wrapper.setBackground(UiStyle.BG);
+        wrapper.setBorder(BorderFactory.createEmptyBorder(22, 28, 18, 28));
+
+        JPanel card = UiStyle.cardPanel();
+        card.setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(7, 7, 7, 7);
+        gbc.insets = new Insets(7, 6, 7, 6);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
+        welcomeLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        welcomeLabel.setForeground(UiStyle.PRIMARY);
         gbc.gridx = 0;
         gbc.gridy = 0;
-        form.add(new JLabel("Display Name:"), gbc);
-        gbc.gridx = 1;
-        form.add(displayNameField, gbc);
+        gbc.gridwidth = 2;
+        card.add(welcomeLabel, gbc);
+        gbc.gridwidth = 1;
+
+        UiStyle.styleField(displayNameField);
+        UiStyle.styleField(newPasswordField);
 
         gbc.gridx = 0;
         gbc.gridy = 1;
-        form.add(new JLabel("New Password (optional):"), gbc);
+        card.add(UiStyle.label("Display Name"), gbc);
         gbc.gridx = 1;
-        form.add(newPasswordField, gbc);
+        card.add(displayNameField, gbc);
 
-        JButton saveButton = new JButton("Update Profile");
-        gbc.gridx = 1;
-        gbc.gridy = 2;
-        form.add(saveButton, gbc);
-
-        JLabel info = new JLabel(
-                "Exam details: " + questions.size() + " MCQs, 30-minute timer (auto-submits at 00:00).",
-                JLabel.CENTER
-        );
         gbc.gridx = 0;
+        gbc.gridy = 2;
+        card.add(UiStyle.label("New Password (optional)"), gbc);
+        gbc.gridx = 1;
+        card.add(newPasswordField, gbc);
+
+        JButton saveButton = UiStyle.secondaryButton("Save Profile");
+        gbc.gridx = 1;
         gbc.gridy = 3;
+        card.add(saveButton, gbc);
+
+        JLabel info = UiStyle.mutedLabel(
+                "Exam: " + questions.size() + " multiple-choice questions • 30-minute timer (auto-submits at 00:00).");
+        gbc.gridx = 0;
+        gbc.gridy = 4;
         gbc.gridwidth = 2;
-        gbc.insets = new Insets(18, 7, 7, 7);
-        form.add(info, gbc);
+        gbc.insets = new Insets(16, 6, 2, 6);
+        card.add(info, gbc);
 
-        panel.add(form, BorderLayout.CENTER);
+        wrapper.add(card, BorderLayout.CENTER);
 
-        JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        JButton logoutButton = new JButton("Logout");
-        JButton startButton = new JButton("Start Exam");
+        JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        footer.setBackground(UiStyle.BG);
+        JButton logoutButton = UiStyle.secondaryButton("Logout");
+        JButton startButton = UiStyle.accentButton("Start Exam");
         footer.add(logoutButton);
         footer.add(startButton);
-        footer.setBorder(BorderFactory.createEmptyBorder(0, 12, 12, 12));
-        panel.add(footer, BorderLayout.SOUTH);
+        wrapper.add(footer, BorderLayout.SOUTH);
+
+        panel.add(wrapper, BorderLayout.CENTER);
 
         saveButton.addActionListener(e -> handleProfileUpdate());
         logoutButton.addActionListener(e -> logout());
@@ -187,44 +232,87 @@ public class ExamFrame extends JFrame {
     }
 
     private JPanel buildExamPanel() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBackground(UiStyle.BG);
 
-        JPanel topBar = new JPanel(new BorderLayout());
-        topBar.add(studentHeaderLabel, BorderLayout.WEST);
+        // Top exam header
+        JPanel header = new JPanel(new BorderLayout(12, 6));
+        header.setBackground(UiStyle.PRIMARY);
+        header.setBorder(BorderFactory.createEmptyBorder(12, 20, 12, 20));
+
+        JPanel topRow = new JPanel(new BorderLayout());
+        topRow.setOpaque(false);
+        studentHeaderLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        studentHeaderLabel.setForeground(Color.WHITE);
+        progressLabel.setFont(UiStyle.SUBTITLE_FONT);
+        progressLabel.setForeground(new Color(226, 232, 240));
         progressLabel.setHorizontalAlignment(JLabel.CENTER);
-        topBar.add(progressLabel, BorderLayout.CENTER);
-        timerLabel.setFont(new Font("Monospaced", Font.BOLD, 14));
-        topBar.add(timerLabel, BorderLayout.EAST);
-        panel.add(topBar, BorderLayout.NORTH);
 
-        JPanel center = new JPanel(new BorderLayout(10, 14));
-        center.setBorder(BorderFactory.createEmptyBorder(18, 8, 10, 8));
-        questionLabel.setFont(new Font("SansSerif", Font.BOLD, 15));
-        center.add(questionLabel, BorderLayout.NORTH);
+        timerLabel.setFont(UiStyle.TIMER_FONT);
+        timerLabel.setForeground(Color.WHITE);
+        timerLabel.setOpaque(true);
+        timerLabel.setBackground(new Color(43, 122, 91));
+        timerLabel.setBorder(BorderFactory.createEmptyBorder(4, 12, 4, 12));
 
-        JPanel optionsPanel = new JPanel(new GridLayout(4, 1, 6, 8));
+        topRow.add(studentHeaderLabel, BorderLayout.WEST);
+        topRow.add(progressLabel, BorderLayout.CENTER);
+        topRow.add(timerLabel, BorderLayout.EAST);
+
+        progressBar.setForeground(new Color(56, 189, 148));
+        progressBar.setBackground(new Color(30, 58, 76));
+        progressBar.setBorderPainted(false);
+        progressBar.setPreferredSize(new Dimension(100, 6));
+
+        header.add(topRow, BorderLayout.NORTH);
+        header.add(progressBar, BorderLayout.SOUTH);
+        panel.add(header, BorderLayout.NORTH);
+
+        // Question card
+        JPanel wrapper = new JPanel(new BorderLayout(0, 14));
+        wrapper.setBackground(UiStyle.BG);
+        wrapper.setBorder(BorderFactory.createEmptyBorder(18, 22, 16, 22));
+
+        JPanel card = UiStyle.cardPanel();
+        card.setLayout(new BorderLayout(0, 18));
+        questionLabel.setFont(UiStyle.QUESTION_FONT);
+        questionLabel.setForeground(UiStyle.TEXT);
+        card.add(questionLabel, BorderLayout.NORTH);
+
+        JPanel optionsPanel = new JPanel(new GridLayout(4, 1, 0, 10));
+        optionsPanel.setBackground(UiStyle.CARD);
         for (int i = 0; i < 4; i++) {
             final int optionIndex = i;
             JRadioButton btn = new JRadioButton();
-            btn.setFont(new Font("SansSerif", Font.PLAIN, 14));
+            btn.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+            btn.setForeground(UiStyle.TEXT);
+            btn.setBackground(new Color(248, 250, 252));
+            btn.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(UiStyle.BORDER, 1, true),
+                    BorderFactory.createEmptyBorder(10, 12, 10, 12)
+            ));
+            btn.setBorderPainted(true);
+            btn.setFocusPainted(false);
             btn.addActionListener(e -> selectedAnswers[currentQuestion] = optionIndex);
             optionButtons[i] = btn;
             optionGroup.add(btn);
             optionsPanel.add(btn);
         }
-        center.add(optionsPanel, BorderLayout.CENTER);
-        panel.add(center, BorderLayout.CENTER);
+        card.add(optionsPanel, BorderLayout.CENTER);
+        wrapper.add(card, BorderLayout.CENTER);
 
         JPanel bottomBar = new JPanel(new BorderLayout());
-        JPanel navButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        bottomBar.setBackground(UiStyle.BG);
+        JPanel navButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        navButtons.setBackground(UiStyle.BG);
         navButtons.add(prevButton);
         navButtons.add(nextButton);
         bottomBar.add(navButtons, BorderLayout.WEST);
 
-        JButton submitButton = new JButton("Submit Exam");
+        JButton submitButton = UiStyle.accentButton("Submit Exam");
         bottomBar.add(submitButton, BorderLayout.EAST);
-        panel.add(bottomBar, BorderLayout.SOUTH);
+        wrapper.add(bottomBar, BorderLayout.SOUTH);
+
+        panel.add(wrapper, BorderLayout.CENTER);
 
         prevButton.addActionListener(e -> {
             if (currentQuestion > 0) {
@@ -245,25 +333,41 @@ public class ExamFrame extends JFrame {
     }
 
     private JPanel buildResultPanel() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBorder(BorderFactory.createEmptyBorder(16, 18, 14, 18));
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBackground(UiStyle.BG);
+        panel.add(banner("Exam Results", "Review your score and answer breakdown below"),
+                BorderLayout.NORTH);
 
-        JPanel header = new JPanel(new GridLayout(2, 1, 4, 4));
-        scoreLabel.setFont(new Font("SansSerif", Font.BOLD, 18));
-        timeTakenLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        header.add(scoreLabel);
-        header.add(timeTakenLabel);
-        panel.add(header, BorderLayout.NORTH);
+        JPanel wrapper = new JPanel(new BorderLayout(0, 12));
+        wrapper.setBackground(UiStyle.BG);
+        wrapper.setBorder(BorderFactory.createEmptyBorder(16, 22, 16, 22));
+
+        JPanel scoreCard = UiStyle.cardPanel();
+        scoreCard.setLayout(new GridLayout(2, 1, 0, 4));
+        scoreLabel.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        scoreLabel.setForeground(UiStyle.PRIMARY);
+        timeTakenLabel.setFont(UiStyle.BODY_FONT);
+        timeTakenLabel.setForeground(UiStyle.MUTED);
+        scoreCard.add(scoreLabel);
+        scoreCard.add(timeTakenLabel);
+        wrapper.add(scoreCard, BorderLayout.NORTH);
 
         breakdownArea.setEditable(false);
-        breakdownArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
-        panel.add(new JScrollPane(breakdownArea), BorderLayout.CENTER);
+        breakdownArea.setFont(new Font("Consolas", Font.PLAIN, 12));
+        breakdownArea.setForeground(UiStyle.TEXT);
+        breakdownArea.setBackground(Color.WHITE);
+        breakdownArea.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        JScrollPane scroll = new JScrollPane(breakdownArea);
+        scroll.setBorder(BorderFactory.createLineBorder(UiStyle.BORDER, 1, true));
+        wrapper.add(scroll, BorderLayout.CENTER);
 
-        JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        JButton logoutButton = new JButton("Logout");
+        JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        footer.setBackground(UiStyle.BG);
+        JButton logoutButton = UiStyle.primaryButton("Logout");
         footer.add(logoutButton);
-        panel.add(footer, BorderLayout.SOUTH);
+        wrapper.add(footer, BorderLayout.SOUTH);
 
+        panel.add(wrapper, BorderLayout.CENTER);
         logoutButton.addActionListener(e -> logout());
         return panel;
     }
@@ -318,7 +422,7 @@ public class ExamFrame extends JFrame {
         examRunning = true;
 
         studentHeaderLabel.setText("Candidate: " + user.getDisplayName());
-        timerLabel.setText("Time Left: " + formatTime(remainingSeconds));
+        updateTimerLabel();
         showQuestion(currentQuestion);
 
         if (countdownTimer != null) {
@@ -326,7 +430,7 @@ public class ExamFrame extends JFrame {
         }
         countdownTimer = new Timer(1000, e -> {
             remainingSeconds--;
-            timerLabel.setText("Time Left: " + formatTime(remainingSeconds));
+            updateTimerLabel();
             if (remainingSeconds <= 0) {
                 submitExam(true);
             }
@@ -336,9 +440,15 @@ public class ExamFrame extends JFrame {
         cardLayout.show(container, EXAM_CARD);
     }
 
+    private void updateTimerLabel() {
+        timerLabel.setText("Time Left: " + formatTime(remainingSeconds));
+        timerLabel.setBackground(remainingSeconds <= 300 ? UiStyle.WARN : UiStyle.ACCENT);
+    }
+
     private void showQuestion(int index) {
         Question q = questions.get(index);
         progressLabel.setText("Question " + (index + 1) + " of " + questions.size());
+        progressBar.setValue(index + 1);
         questionLabel.setText("<html>" + (index + 1) + ". " + q.getText() + "</html>");
 
         optionGroup.clearSelection();
@@ -404,7 +514,7 @@ public class ExamFrame extends JFrame {
         scoreLabel.setText("Score: " + score + " / " + questions.size()
                 + (timedOut ? " (Auto-submitted)" : ""));
         timeTakenLabel.setText("Candidate: " + user.getDisplayName()
-                + "   |   Time Taken: " + formatTime(elapsedSeconds));
+                + "  •  Time Taken: " + formatTime(elapsedSeconds));
         breakdownArea.setText(breakdown.toString());
         breakdownArea.setCaretPosition(0);
 
