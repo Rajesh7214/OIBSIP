@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Unit Converter</string>
+    <string name="subtitle">Fast &amp; accurate conversions across 4 categories</string>
+    <string name="label_category">Measurement Category</string>
+    <string name="label_value">Enter Value</string>
+    <string name="hint_value">e.g. 100</string>
+    <string name="label_from">From Unit</string>
+    <string name="label_to">To Unit</string>
+    <string name="btn_convert">Convert</string>
+    <string name="btn_clear">Clear</string>
+    <string name="desc_swap">Swap source and target units</string>
+    <string name="label_result">Converted Result</string>
+    <string name="result_placeholder">—</string>
+    <string name="result_formula_hint">Tap Convert to see the result</string>
+    <string name="error_empty_input">Please enter a value to convert</string>
+    <string name="error_invalid_number">Please enter a valid numeric value</string>
+    <string name="error_negative_value">Value cannot be negative for this category</string>
+</resources>

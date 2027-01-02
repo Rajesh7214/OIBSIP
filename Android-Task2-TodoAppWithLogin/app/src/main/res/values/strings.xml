@@ -1,0 +1,34 @@
+<resources>
+    <string name="app_name">MyTasks</string>
+    <string name="login_subtitle">Sign in to manage your personal tasks</string>
+    <string name="register_subtitle">Create your secure account</string>
+    <string name="hint_name">Full Name</string>
+    <string name="hint_email">Email Address</string>
+    <string name="hint_password">Password</string>
+    <string name="btn_login">Login</string>
+    <string name="btn_register">Register</string>
+    <string name="btn_logout">Logout</string>
+    <string name="btn_add">Add</string>
+    <string name="btn_delete">Delete</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="go_to_register">New here? Create an account</string>
+    <string name="go_to_login">Already have an account? Login</string>
+    <string name="welcome_user">Hello, %1$s</string>
+    <string name="empty_tasks">No tasks yet! Tap + to add your first task.</string>
+    <string name="dialog_add_task_title">Add New Task</string>
+    <string name="hint_task_title">Task name (required)</string>
+    <string name="hint_task_notes">Optional notes</string>
+    <string name="dialog_delete_title">Delete Task</string>
+    <string name="dialog_delete_message">Permanently delete \"%1$s\"?</string>
+    <string name="dialog_logout_message">Are you sure you want to log out?</string>
+    <string name="task_deleted">Task deleted</string>
+    <string name="desc_add_task">Add Task</string>
+    <string name="desc_delete_task">Delete Task</string>
+    <string name="error_fill_all_fields">Please fill in all fields</string>
+    <string name="error_invalid_credentials">Invalid email or password</string>
+    <string name="error_invalid_email">Enter a valid email address</string>
+    <string name="error_short_password">Password must be at least 6 characters</string>
+    <string name="error_email_exists">An account with this email already exists</string>
+    <string name="error_task_title_required">Task name is required</string>
+    <string name="registration_success">Account created!</string>
+</resources>
