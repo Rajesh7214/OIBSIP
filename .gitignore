@@ -16,3 +16,6 @@ local.properties
 *.iml
 .DS_Store
 Thumbs.db
+
+# Local-only LinkedIn assets (do not upload)
+Demo-Videos/

@@ -12,12 +12,6 @@ This repository contains my completed internship task submissions arranged seria
 | **4** | Python Programming | Task 1 · Voice Assistant (Beginner Tier) | [`Python-Task1-VoiceAssistant/`](./Python-Task1-VoiceAssistant/) | Python, SpeechRecognition, pyttsx3 |
 | **5** | Java Development | Task 1 · Online Reservation System | [`Java-Task1-OnlineReservationSystem/`](./Java-Task1-OnlineReservationSystem/) | Java (Swing GUI), JDBC, SQLite |
 
-## Demo Videos & LinkedIn Captions
-
-All 5 HD demo videos (with a 2.5-second static title card for **Pusala Rajesh** + Input/Output walkthroughs) and ready-to-post LinkedIn captions are in [`Demo-Videos/`](./Demo-Videos/):
-- [`Demo-Videos/LINKEDIN_POSTS.md`](./Demo-Videos/LINKEDIN_POSTS.md)
-- [`Demo-Videos/title-cards/`](./Demo-Videos/title-cards/)
-
 ## Submission Checklist Reminder
 
 1. Push this folder as the root of a **public** GitHub repository named exactly **`OIBSIP`**.
